@@ -2,6 +2,12 @@
 
 一个功能强大的 PDF 盖章工具，支持可视化选择盖章位置，自动处理透明度，确保文字清晰可见且支持彩色打印。
 
+## 🌐 在线使用
+
+**Web 版本**：无需安装，在线使用 👉 [立即体验](https://your-app-url.streamlit.app)
+
+**桌面版本**：功能更强大的本地应用
+
 ## ✨ 主要特性
 
 - 📄 **可视化操作** - 直观的图形界面，所见即所得
@@ -32,6 +38,22 @@ pip install -r requirements.txt
 ```
 
 ## 🚀 使用方法
+
+### Web 版本（推荐）
+
+1. 访问在线应用（或本地运行）：
+```bash
+streamlit run app.py
+```
+
+2. 操作步骤：
+   - 上传 PDF 文件和印章图片
+   - 选择要盖章的页面
+   - 使用滑块调整印章位置
+   - 调整印章大小和透明度
+   - 点击"生成盖章PDF"下载
+
+### 桌面版本
 
 1. 运行程序：
 ```bash
@@ -109,8 +131,60 @@ MIT License
 
 开发于 2026 年
 
+## 🚀 部署到 Streamlit Cloud（免费）
+
+### 步骤 1：准备 GitHub 仓库
+
+确保你的代码已推送到 GitHub（已完成✅）
+
+### 步骤 2：注册 Streamlit Cloud
+
+1. 访问 [Streamlit Cloud](https://streamlit.io/cloud)
+2. 使用 GitHub 账号登录
+3. 授权 Streamlit 访问你的 GitHub 仓库
+
+### 步骤 3：部署应用
+
+1. 点击 "New app"
+2. 选择你的仓库：`rockyzhuo/file_stamp`
+3. 设置：
+   - **Branch**: `main`
+   - **Main file path**: `app.py`
+   - **App URL**: 自定义你的应用网址
+4. 点击 "Deploy!"
+
+### 步骤 4：等待部署完成
+
+- 首次部署需要 2-5 分钟
+- 部署成功后会自动打开应用
+- 你会获得一个公开访问的 URL
+
+### 其他免费部署平台
+
+#### Hugging Face Spaces
+```bash
+# 1. 创建 Space（选择 Streamlit）
+# 2. 克隆仓库
+git clone https://huggingface.co/spaces/你的用户名/pdf-stamp-tool
+cd pdf-stamp-tool
+
+# 3. 复制文件
+cp app.py requirements.txt ./
+
+# 4. 推送
+git add .
+git commit -m "Initial commit"
+git push
+```
+
+#### Railway
+1. 访问 [Railway](https://railway.app)
+2. 连接 GitHub 仓库
+3. 自动检测并部署
+
 ## 🙏 致谢
 
 感谢以下开源项目：
 - PyMuPDF - 强大的 PDF 处理库
 - Pillow - Python 图像处理库
+- Streamlit - 快速构建 Web 应用
