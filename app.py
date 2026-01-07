@@ -5,6 +5,13 @@ import io
 import tempfile
 import os
 
+# 尝试导入 streamlit-image-coordinates，如果没有则使用滑块
+try:
+    from streamlit_image_coordinates import streamlit_image_coordinates
+    HAS_IMAGE_COORDS = True
+except ImportError:
+    HAS_IMAGE_COORDS = False
+
 # 页面配置
 st.set_page_config(
     page_title="PDF 智能盖章工具",
@@ -151,13 +158,23 @@ with st.sidebar:
     
     # 使用说明
     st.subheader("💡 使用说明")
-    st.markdown("""
-    1. 上传PDF文件和印章图片
-    2. 选择要盖章的页面
-    3. 使用滑块调整印章位置
-    4. 调整印章大小和透明度
-    5. 点击"生成盖章PDF"下载
-    """)
+    if HAS_IMAGE_COORDS:
+        st.markdown("""
+        1. 上传PDF文件和印章图片
+        2. 选择要盖章的页面
+        3. **点击PDF预览图**选择盖章位置
+        4. 或使用滑块微调位置
+        5. 调整印章大小和透明度
+        6. 点击"生成盖章PDF"下载
+        """)
+    else:
+        st.markdown("""
+        1. 上传PDF文件和印章图片
+        2. 选择要盖章的页面
+        3. 使用滑块调整印章位置
+        4. 调整印章大小和透明度
+        5. 点击"生成盖章PDF"下载
+        """)
     
     st.divider()
     
@@ -189,26 +206,24 @@ if pdf_file and stamp_file:
     with col2:
         page_num = st.number_input("页码", min_value=1, max_value=total_pages, value=1, step=1) - 1
     
-    # 位置控制
-    st.subheader("📍 印章位置")
-    col1, col2 = st.columns(2)
-    with col1:
-        x_percent = st.slider("水平位置 (%)", min_value=0, max_value=100, value=50, help="从左到右的位置")
-    with col2:
-        y_percent = st.slider("垂直位置 (%)", min_value=0, max_value=100, value=50, help="从上到下的位置")
+    # 初始化 session state
+    if 'x_percent' not in st.session_state:
+        st.session_state.x_percent = 50
+    if 'y_percent' not in st.session_state:
+        st.session_state.y_percent = 50
     
     # 渲染PDF预览
     try:
         pdf_image = render_pdf_page(pdf_bytes, page_num, zoom=1.5)
+        img_width, img_height = pdf_image.size
         
         # 在预览图上标记印章位置
         from PIL import ImageDraw
         draw = ImageDraw.Draw(pdf_image, 'RGBA')
         
         # 计算标记位置
-        img_width, img_height = pdf_image.size
-        mark_x = int(img_width * x_percent / 100)
-        mark_y = int(img_height * y_percent / 100)
+        mark_x = int(img_width * st.session_state.x_percent / 100)
+        mark_y = int(img_height * st.session_state.y_percent / 100)
         mark_size = int(size_cm * 28.35 * 1.5)  # 考虑zoom因子
         
         # 绘制红色圆圈标记
@@ -223,8 +238,33 @@ if pdf_file and stamp_file:
         draw.line([mark_x - 20, mark_y, mark_x + 20, mark_y], fill=(255, 0, 0, 150), width=2)
         draw.line([mark_x, mark_y - 20, mark_x, mark_y + 20], fill=(255, 0, 0, 150), width=2)
         
-        # 显示预览
-        st.image(pdf_image, use_container_width=True, caption=f"第 {page_num + 1}/{total_pages} 页 - 红色标记为印章位置")
+        # 如果支持点击图片，使用 streamlit_image_coordinates
+        if HAS_IMAGE_COORDS:
+            st.info("💡 提示：点击PDF预览图可以直接设置盖章位置")
+            value = streamlit_image_coordinates(pdf_image, key=f"image_{page_num}")
+            
+            if value is not None and value["x"] is not None:
+                # 更新位置
+                st.session_state.x_percent = (value["x"] / img_width) * 100
+                st.session_state.y_percent = (value["y"] / img_height) * 100
+                st.rerun()
+        else:
+            # 显示预览
+            st.image(pdf_image, use_container_width=True, caption=f"第 {page_num + 1}/{total_pages} 页 - 红色标记为印章位置")
+        
+        # 位置控制滑块
+        st.subheader("📍 印章位置微调")
+        col1, col2 = st.columns(2)
+        with col1:
+            x_percent = st.slider("水平位置 (%)", min_value=0, max_value=100, 
+                                 value=int(st.session_state.x_percent), 
+                                 key="x_slider", help="从左到右的位置")
+            st.session_state.x_percent = x_percent
+        with col2:
+            y_percent = st.slider("垂直位置 (%)", min_value=0, max_value=100, 
+                                 value=int(st.session_state.y_percent), 
+                                 key="y_slider", help="从上到下的位置")
+            st.session_state.y_percent = y_percent
         
     except Exception as e:
         st.error(f"预览失败：{str(e)}")
@@ -241,8 +281,8 @@ if pdf_file and stamp_file:
                         pdf_bytes, 
                         stamp_bytes, 
                         page_num, 
-                        x_percent, 
-                        y_percent, 
+                        st.session_state.x_percent, 
+                        st.session_state.y_percent, 
                         size_cm,
                         transparency
                     )

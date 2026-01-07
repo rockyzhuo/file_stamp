@@ -1,3 +1,4 @@
 PyMuPDF>=1.23.0
 Pillow>=10.0.0
 streamlit>=1.28.0
+streamlit-image-coordinates>=0.1.6
