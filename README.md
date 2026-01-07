@@ -141,57 +141,6 @@ MIT License
 
 开发于 2026 年
 
-## 🚀 部署到 Streamlit Cloud（免费）
-
-### 步骤 1：准备 GitHub 仓库
-
-确保你的代码已推送到 GitHub（已完成✅）
-
-### 步骤 2：注册 Streamlit Cloud
-
-1. 访问 [Streamlit Cloud](https://streamlit.io/cloud)
-2. 使用 GitHub 账号登录
-3. 授权 Streamlit 访问你的 GitHub 仓库
-
-### 步骤 3：部署应用
-
-1. 点击 "New app"
-2. 选择你的仓库：`rockyzhuo/file_stamp`
-3. 设置：
-   - **Branch**: `main`
-   - **Main file path**: `app.py`
-   - **App URL**: 自定义你的应用网址
-4. 点击 "Deploy!"
-
-### 步骤 4：等待部署完成
-
-- 首次部署需要 2-5 分钟
-- 部署成功后会自动打开应用
-- 你会获得一个公开访问的 URL
-
-### 其他免费部署平台
-
-#### Hugging Face Spaces
-```bash
-# 1. 创建 Space（选择 Streamlit）
-# 2. 克隆仓库
-git clone https://huggingface.co/spaces/你的用户名/pdf-stamp-tool
-cd pdf-stamp-tool
-
-# 3. 复制文件
-cp app.py requirements.txt ./
-
-# 4. 推送
-git add .
-git commit -m "Initial commit"
-git push
-```
-
-#### Railway
-1. 访问 [Railway](https://railway.app)
-2. 连接 GitHub 仓库
-3. 自动检测并部署
-
 ## 🙏 致谢
 
 感谢以下开源项目：
